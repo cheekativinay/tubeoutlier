@@ -227,6 +227,7 @@ export function FeedPreviewStage({
         </div>
       ) : (
         <div
+          style={{ fontFamily: "var(--font-roboto), Roboto, Arial, sans-serif" }}
           className={`flex-1 rounded-2xl border ${feedBorder} ${feedBg} transition-colors overflow-hidden`}
         >
           {surface === "mobile" ? (
