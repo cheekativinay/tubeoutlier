@@ -431,19 +431,21 @@ export function OutliersWorkspace() {
               </strong>
             </span>
             {aggregateStats.longMedian !== null ? (
-              <span className="tabular-nums">
+              <span>
                 Long-form Median:{" "}
-                <strong className="text-[var(--ink)]">
-                  {formatCompactNumber(aggregateStats.longMedian)} views
-                </strong>
+                <strong className="font-mono tabular-nums text-[var(--ink)]">
+                  {formatCompactNumber(aggregateStats.longMedian)}
+                </strong>{" "}
+                views
               </span>
             ) : null}
             {aggregateStats.shortsMedian !== null ? (
-              <span className="tabular-nums">
+              <span>
                 Shorts Median:{" "}
-                <strong className="text-[var(--ink)]">
-                  {formatCompactNumber(aggregateStats.shortsMedian)} views
-                </strong>
+                <strong className="font-mono tabular-nums text-[var(--ink)]">
+                  {formatCompactNumber(aggregateStats.shortsMedian)}
+                </strong>{" "}
+                views
               </span>
             ) : null}
           </div>

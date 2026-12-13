@@ -61,14 +61,22 @@ export function YouTubeCard({
   const safeZoneOverlay = showSafeZone ? (
     <div
       aria-label="Timestamp safe-zone overlay"
-      className="pointer-events-none absolute bottom-1 right-1 z-10 flex items-start justify-start rounded border-2 border-dashed border-amber-400 bg-amber-500/20 p-1"
+      className={`pointer-events-none absolute bottom-1 right-1 z-10 flex items-start justify-start rounded border-2 border-dashed border-amber-400 bg-amber-500/20 ${
+        surface === "sidebar" ? "p-0.5" : "p-1"
+      }`}
       style={{
-        width: surface === "sidebar" ? 64 : 88,
-        height: surface === "sidebar" ? 30 : 40,
+        width: surface === "sidebar" ? 56 : 88,
+        height: surface === "sidebar" ? 26 : 40,
       }}
     >
-      <span className="rounded bg-amber-500 px-1 py-0.5 text-[8px] font-bold uppercase leading-none tracking-wider text-black">
-        Safe Zone
+      <span
+        className={`rounded bg-amber-500 font-bold uppercase leading-none tracking-wider text-black ${
+          surface === "sidebar"
+            ? "px-1 py-[1px] text-[7px]"
+            : "px-1 py-0.5 text-[8px]"
+        }`}
+      >
+        {surface === "sidebar" ? "Safe" : "Safe Zone"}
       </span>
     </div>
   ) : null;
@@ -76,7 +84,7 @@ export function YouTubeCard({
   if (surface === "sidebar") {
     return (
       <article
-        className={`flex gap-2.5 rounded-[8px] p-1.5 transition-colors ${
+        className={`font-youtube flex gap-2.5 rounded-[8px] p-1.5 transition-colors ${
           isUserCard
             ? isDark
               ? "ring-1 ring-[var(--accent)]/60 bg-white/[0.03]"
@@ -92,11 +100,11 @@ export function YouTubeCard({
             style={imageFilter ? { filter: imageFilter } : undefined}
           />
           {variantBadge ? (
-            <span className="absolute left-1.5 top-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="font-mono tabular-nums absolute left-1.5 top-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white">
               {variantBadge}
             </span>
           ) : null}
-          <span className="tabular-nums absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-1 py-0.5 text-[11px] font-semibold leading-none text-white">
+          <span className="font-mono tabular-nums absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-1 py-0.5 text-[11px] font-semibold leading-none text-white">
             {displayDuration}
           </span>
           {safeZoneOverlay}
@@ -104,15 +112,15 @@ export function YouTubeCard({
 
         <div className="min-w-0 flex-1 py-0.5">
           <h3
-            className={`line-clamp-2 break-words text-[13px] font-semibold leading-[1.3] ${titleColor}`}
+            className={`line-clamp-2 break-words text-[13px] font-medium leading-[1.3] ${titleColor}`}
           >
             {displayTitle}
           </h3>
           <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
             {displayChannel}
           </p>
-          <p className={`tabular-nums truncate text-[12px] ${metaColor}`}>
-            {viewsText} · {publishedText}
+          <p className={`truncate text-[12px] ${metaColor}`}>
+            <span className="font-mono tabular-nums">{viewsText}</span> · {publishedText}
           </p>
         </div>
 
@@ -146,7 +154,7 @@ export function YouTubeCard({
           : "";
 
   return (
-    <article className={`flex flex-col ${ringClass}`}>
+    <article className={`font-youtube flex flex-col ${ringClass}`}>
       <div
         className={`relative aspect-video w-full overflow-hidden bg-zinc-900 ${thumbRadiusClass}`}
       >
@@ -157,11 +165,11 @@ export function YouTubeCard({
           style={imageFilter ? { filter: imageFilter } : undefined}
         />
         {variantBadge ? (
-          <span className="absolute left-2 top-2 rounded-md bg-black/85 px-2 py-0.5 text-xs font-bold text-white">
+          <span className="font-mono tabular-nums absolute left-2 top-2 rounded-md bg-black/85 px-2 py-0.5 text-xs font-bold text-white">
             {variantBadge}
           </span>
         ) : null}
-        <span className="tabular-nums absolute bottom-2 right-2 rounded-[4px] bg-black/80 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+        <span className="font-mono tabular-nums absolute bottom-2 right-2 rounded-[4px] bg-black/80 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
           {displayDuration}
         </span>
         {safeZoneOverlay}
@@ -189,19 +197,22 @@ export function YouTubeCard({
 
         <div className="min-w-0 flex-1">
           <h3
-            className={`line-clamp-2 break-words text-[14px] sm:text-[15px] font-semibold leading-[1.35] ${titleColor}`}
+            className={`line-clamp-2 break-words text-[14px] sm:text-[15px] font-medium leading-[1.35] ${titleColor}`}
           >
             {displayTitle}
           </h3>
           {surface === "mobile" ? (
-            <p className={`tabular-nums mt-1 truncate text-[12px] ${metaColor}`}>
-              {displayChannel} · {viewsText} · {publishedText}
+            <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
+              {displayChannel} ·{" "}
+              <span className="font-mono tabular-nums">{viewsText}</span> ·{" "}
+              {publishedText}
             </p>
           ) : (
             <div className={`mt-1 text-[13px] leading-[1.35] ${metaColor}`}>
               <p className="truncate">{displayChannel}</p>
-              <p className="tabular-nums truncate">
-                {viewsText} · {publishedText}
+              <p className="truncate">
+                <span className="font-mono tabular-nums">{viewsText}</span> ·{" "}
+                {publishedText}
               </p>
             </div>
           )}

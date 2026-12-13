@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpDown, Download, Lock } from "lucide-react";
 import type {
   FormatFilter,
@@ -9,8 +8,6 @@ import type {
   SortOption,
   TimeframeFilter,
 } from "@/lib/outliers-ui";
-
-const SPRING_PILL = { type: "spring", stiffness: 400, damping: 30 } as const;
 
 interface OutlierFilterBarProps {
   filters: OutlierFilterState;
@@ -70,23 +67,13 @@ export function OutlierFilterBar({
                 key={option.id}
                 type="button"
                 onClick={() => onChange({ format: option.id })}
-                className={`tactile-btn relative rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`tactile-btn rounded-md border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   active
-                    ? "text-[var(--ink)]"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {active ? (
-                  <motion.span
-                    layoutId="outlier-format-pill"
-                    transition={SPRING_PILL}
-                    className="absolute inset-0 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="relative z-10 whitespace-nowrap">
-                  {option.label}
-                </span>
+                {option.label}
               </button>
             );
           })}
@@ -105,23 +92,13 @@ export function OutlierFilterBar({
                 key={option.id}
                 type="button"
                 onClick={() => onChange({ minOutlier: option.id })}
-                className={`tactile-btn tabular-nums relative rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`tactile-btn font-mono tabular-nums rounded-md border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   active
-                    ? "text-[var(--ink)]"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {active ? (
-                  <motion.span
-                    layoutId="outlier-min-pill"
-                    transition={SPRING_PILL}
-                    className="absolute inset-0 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="relative z-10 whitespace-nowrap">
-                  {option.label}
-                </span>
+                {option.label}
               </button>
             );
           })}
@@ -140,23 +117,13 @@ export function OutlierFilterBar({
                 key={option.id}
                 type="button"
                 onClick={() => onChange({ timeframe: option.id })}
-                className={`tactile-btn tabular-nums relative rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`tactile-btn font-mono tabular-nums rounded-md border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   active
-                    ? "text-[var(--ink)]"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {active ? (
-                  <motion.span
-                    layoutId="outlier-time-pill"
-                    transition={SPRING_PILL}
-                    className="absolute inset-0 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="relative z-10 whitespace-nowrap">
-                  {option.label}
-                </span>
+                {option.label}
               </button>
             );
           })}
@@ -165,9 +132,13 @@ export function OutlierFilterBar({
 
       {/* Right controls: count, Sort & Pro CSV Export */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 lg:justify-end">
-        <span className="tabular-nums text-xs text-[var(--ink-muted)]">
-          Showing <strong className="text-[var(--ink)]">{visibleCount}</strong>{" "}
-          of {totalVideos} videos
+        <span className="text-xs text-[var(--ink-muted)]">
+          Showing{" "}
+          <strong className="font-mono tabular-nums text-[var(--ink)]">
+            {visibleCount}
+          </strong>{" "}
+          of{" "}
+          <span className="font-mono tabular-nums">{totalVideos}</span> videos
         </span>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -189,23 +160,13 @@ export function OutlierFilterBar({
                   key={option.id}
                   type="button"
                   onClick={() => onChange({ sort: option.id })}
-                  className={`tactile-btn relative rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                  className={`tactile-btn rounded-md border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     active
-                      ? "text-[var(--ink)]"
-                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                      : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >
-                  {active ? (
-                    <motion.span
-                      layoutId="outlier-sort-pill"
-                      transition={SPRING_PILL}
-                      className="absolute inset-0 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <span className="relative z-10 whitespace-nowrap">
-                    {option.label}
-                  </span>
+                  {option.label}
                 </button>
               );
             })}

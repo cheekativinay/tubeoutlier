@@ -155,7 +155,11 @@ export function OutlierControlsBar({
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <span>
-              Watchlist ({watchlist.length}/{maxWatchlist})
+              Watchlist (
+              <span className="font-mono tabular-nums">
+                {watchlist.length}/{maxWatchlist}
+              </span>
+              )
             </span>
             {isAtFreeCap ? (
               <button

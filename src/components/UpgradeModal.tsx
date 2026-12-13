@@ -47,7 +47,13 @@ export function UpgradeModal({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setCode("");
+      setError(null);
+      return;
+    }
+    setCode("");
+    setError(null);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
@@ -148,10 +154,10 @@ export function UpgradeModal({
                   <Crown className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="upgrade-modal-title" className="text-base font-bold">
+                  <h2 id="upgrade-modal-title" className="text-base font-bold tracking-tight">
                     Unlock TubeOutlier Pro
                   </h2>
-                  <p className="text-xs text-[var(--ink-muted)] tabular-nums">
+                  <p className="font-mono tabular-nums text-xs text-[var(--ink-muted)]">
                     ₹299/mo · $9/mo · or $19 one-time
                   </p>
                 </div>

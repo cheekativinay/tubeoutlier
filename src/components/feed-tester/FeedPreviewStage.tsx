@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ImagePlus, Monitor, Moon, PanelRight, Smartphone, Sun, TrendingUp, X } from "lucide-react";
 import { DEFAULT_NEIGHBOR_VIDEOS } from "@/lib/feed-tester";
 import type {
@@ -12,8 +11,6 @@ import type {
   ThumbnailDraft,
 } from "@/lib/types";
 import { YouTubeCard } from "./YouTubeCard";
-
-const SPRING_PILL = { type: "spring", stiffness: 400, damping: 30 } as const;
 
 interface FeedPreviewStageProps {
   draft: ThumbnailDraft;
@@ -108,22 +105,14 @@ export function FeedPreviewStage({
                 key={id}
                 type="button"
                 onClick={() => onChangeSurface(id)}
-                className={`tactile-btn relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                className={`tactile-btn flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                   active
-                    ? "text-[var(--ink)]"
+                    ? "bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {active ? (
-                  <motion.span
-                    layoutId="stage-surface-pill"
-                    transition={SPRING_PILL}
-                    className="absolute inset-0 rounded-md bg-[var(--surface-elevated)] shadow-xs"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                <span className="relative z-10">{label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -149,27 +138,15 @@ export function FeedPreviewStage({
                         onChangeActiveVariant(label);
                       }
                     }}
-                    className={`tactile-btn relative rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                    className={`tactile-btn rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                       isSelected
                         ? label === "A vs B"
-                          ? "text-white"
-                          : "text-[var(--ink)]"
-                        : "text-[var(--ink-muted)]"
+                          ? "bg-[var(--accent)] text-white shadow-xs"
+                          : "bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                        : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    {isSelected ? (
-                      <motion.span
-                        layoutId="stage-ab-pill"
-                        transition={SPRING_PILL}
-                        className={`absolute inset-0 rounded-md ${
-                          label === "A vs B"
-                            ? "bg-[var(--accent)]"
-                            : "bg-[var(--surface-elevated)] shadow-xs"
-                        }`}
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{label}</span>
+                    <span className="whitespace-nowrap">{label}</span>
                   </button>
                 );
               })}
@@ -186,26 +163,16 @@ export function FeedPreviewStage({
                   type="button"
                   onClick={() => onChangeFeedTheme(mode)}
                   aria-label={`YouTube ${mode === "light" ? "Light" : "Dark"} Feed`}
-                  className={`tactile-btn relative flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                  className={`tactile-btn flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                     active
                       ? mode === "light"
-                        ? "text-black"
-                        : "text-white"
-                      : "text-[var(--ink-muted)]"
+                        ? "bg-white text-black shadow-xs"
+                        : "bg-zinc-800 text-white shadow-xs"
+                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >
-                  {active ? (
-                    <motion.span
-                      layoutId="stage-yttheme-pill"
-                      transition={SPRING_PILL}
-                      className={`absolute inset-0 rounded-md shadow-xs ${
-                        mode === "light" ? "bg-white" : "bg-zinc-800"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="relative z-10">
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="whitespace-nowrap">
                     {mode === "light" ? "YT Light" : "YT Dark"}
                   </span>
                 </button>

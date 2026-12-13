@@ -42,7 +42,7 @@ export function OutlierCard({
     video.format === "short" ? "shorts median" : "long median";
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--ink-muted)]/50">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--ink-muted)]/50">
       {/* 16:9 Thumbnail Stage */}
       <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
         {displayThumb ? (
@@ -60,7 +60,7 @@ export function OutlierCard({
 
         {/* Top-left High-Contrast Outlier Multiplier Badge */}
         <div
-          className={`tabular-nums absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold backdrop-blur-sm ${badgeClass}`}
+          className={`font-mono tabular-nums absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold backdrop-blur-sm ${badgeClass}`}
         >
           {tier === "breakout" ? (
             <Flame className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
@@ -69,16 +69,16 @@ export function OutlierCard({
           )}
           <span>{multiplierLabel}</span>
           {tier === "breakout" ? (
-            <span className="ml-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+            <span className="ml-0.5 font-sans text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
               Breakout
             </span>
           ) : null}
         </div>
 
         {/* Bottom-right Duration / Shorts Pill */}
-        <div className="tabular-nums absolute bottom-2 right-2 flex items-center gap-1 rounded-[4px] bg-black/85 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+        <div className="font-mono tabular-nums absolute bottom-2 right-2 flex items-center gap-1 rounded-[4px] bg-black/85 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
           {video.format === "short" ? (
-            <span className="text-rose-400 font-bold">SHORTS</span>
+            <span className="font-sans text-rose-400 font-bold">SHORTS</span>
           ) : null}
           <span>{video.durationFormatted}</span>
         </div>
@@ -86,7 +86,7 @@ export function OutlierCard({
 
       {/* Metadata & Comparison Body */}
       <div className="flex flex-1 flex-col p-4">
-        <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug text-[var(--ink)]">
+        <h2 className="line-clamp-2 text-[15px] font-semibold tracking-tight leading-snug text-[var(--ink)]">
           {video.title}
         </h2>
 
@@ -109,15 +109,15 @@ export function OutlierCard({
           <span className="shrink-0">{formatRelativeDate(video.publishedAt)}</span>
         </div>
 
-        <div className="tabular-nums mt-3 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
+        <div className="mt-3 mb-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
           <div>
-            <span className="font-semibold text-[var(--ink)]">
+            <span className="font-mono tabular-nums font-semibold text-[var(--ink)]">
               {formatViewsText(video.views)}
             </span>
           </div>
           <div className="text-[var(--ink-muted)]">
             vs{" "}
-            <span className="font-medium text-[var(--ink)]">
+            <span className="font-mono tabular-nums font-medium text-[var(--ink)]">
               {formatCompactNumber(formatMedianViews)}
             </span>{" "}
             {medianLabel}
@@ -127,7 +127,7 @@ export function OutlierCard({
         <button
           type="button"
           onClick={() => onTestNextToThis(video)}
-          className="tactile-btn mt-4 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)]/60 hover:bg-[var(--accent)] hover:text-white cursor-pointer"
+          className="tactile-btn mt-auto flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)]/60 hover:bg-[var(--accent)] hover:text-white cursor-pointer"
         >
           <span>Test My Thumbnail Next to This</span>
           <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

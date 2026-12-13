@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-youtube: var(--font-roboto), "Roboto", Arial, sans-serif;
+}
+
 :root {
   --bg: #fafafa;
   --surface: #f4f4f5;
@@ -29,7 +35,7 @@
   body {
     background-color: var(--bg);
     color: var(--ink);
-    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

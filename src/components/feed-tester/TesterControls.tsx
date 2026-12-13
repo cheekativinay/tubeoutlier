@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -51,10 +52,19 @@ export function TesterControls({
   const inputARef = useRef<HTMLInputElement>(null);
   const inputBRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const titleTextareaRef = useRef<HTMLTextAreaElement>(null);
   const blurTrackRef = useRef<HTMLDivElement>(null);
   const isDraggingBlurRef = useRef(false);
   const [dragTarget, setDragTarget] = useState<"A" | "B" | null>(null);
   const [showAdvancedMeta, setShowAdvancedMeta] = useState(false);
+
+  useEffect(() => {
+    const el = titleTextareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const maxHeight = 104; // up to ~4 rows
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+  }, [draft.title]);
 
   const clampedBlurPx = Math.min(8, Math.max(0, draft.blurPx));
   const blurPercent = (clampedBlurPx / 8) * 100;
@@ -109,7 +119,7 @@ export function TesterControls({
   };
 
   const titleEval = evaluateTitleTruncation(draft.title);
-  const meterPercent = Math.min(100, Math.round((titleEval.length / 90) * 100));
+  const meterPercent = Math.min(100, Math.round((titleEval.length / 75) * 100));
 
   const meterTextColor =
     titleEval.status === "safe"
@@ -148,11 +158,11 @@ export function TesterControls({
   return (
     <aside className="w-full lg:w-[380px] shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--surface)]/70 p-4 sm:p-5 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <h1 className="text-sm font-bold tracking-tight">Packaging Studio</h1>
-          <p className="text-xs text-[var(--ink-muted)]">
-            0 API units · Live YouTube feed preview
+          <p className="text-xs text-[var(--ink-muted)] whitespace-nowrap">
+            0 API units · Live feed
           </p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -306,18 +316,19 @@ export function TesterControls({
           <label htmlFor="video-title-input" className="text-xs font-semibold">
             Video Title
           </label>
-          <span className={`tabular-nums text-xs font-semibold ${meterTextColor}`}>
+          <span className={`font-mono tabular-nums text-xs font-semibold ${meterTextColor}`}>
             {titleEval.length} chars · {titleEval.label}
           </span>
         </div>
         <textarea
+          ref={titleTextareaRef}
           id="video-title-input"
-          rows={2}
+          rows={3}
           maxLength={120}
           value={draft.title}
           onChange={(e) => onUpdate({ title: e.target.value })}
           placeholder="Write a sharp, curiosity-driven title..."
-          className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+          className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-sm leading-5 outline-none focus:border-[var(--accent)]"
         />
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
           <div
@@ -355,7 +366,7 @@ export function TesterControls({
             value={draft.duration}
             onChange={(e) => onUpdate({ duration: e.target.value })}
             placeholder="12:48"
-            className="tabular-nums h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-sm outline-none focus:border-[var(--accent)]"
+            className="font-mono tabular-nums h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-sm outline-none focus:border-[var(--accent)]"
           />
         </div>
       </div>
@@ -366,11 +377,11 @@ export function TesterControls({
           type="button"
           onClick={() => setShowAdvancedMeta((prev) => !prev)}
           aria-expanded={showAdvancedMeta}
-          className="flex h-9 w-full items-center justify-between px-3 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+          className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg px-3.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
         >
           <span>Avatar &amp; Feed Metadata</span>
           <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-150 ${
+            className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
               showAdvancedMeta ? "rotate-180" : ""
             }`}
           />

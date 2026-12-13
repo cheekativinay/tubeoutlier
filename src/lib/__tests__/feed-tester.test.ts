@@ -6,25 +6,28 @@ import {
 } from "@/lib/feed-tester";
 
 describe("evaluateTitleTruncation", () => {
-  it("marks <= 55 chars as safe", () => {
-    const res = evaluateTitleTruncation("I Tested 100 Thumbnails — Only 3 Rules Matter");
-    expect(res.length).toBe(45);
+  it("marks <= 42 chars as safe", () => {
+    const res = evaluateTitleTruncation("I Tested 100 Thumbnails — 3 Rules Matter");
+    expect(res.length).toBe(40);
     expect(res.status).toBe("safe");
+    expect(res.hint).toContain("Safe — Fits cleanly on Mobile, Desktop & Sidebar");
   });
 
-  it("marks 56-70 chars as warning (tight)", () => {
-    const title = "How I Grew My YouTube Channel From Zero To 100K Subscribers Fast";
-    expect(title.length).toBe(64);
+  it("marks 43-60 chars as warning (tight)", () => {
+    const title = "How I Grew My YouTube Channel From Zero To 100K Fast";
+    expect(title.length).toBe(52);
     const res = evaluateTitleTruncation(title);
     expect(res.status).toBe("warning");
+    expect(res.hint).toContain("Tight — Fits Mobile, may clip on Desktop/Sidebar");
   });
 
-  it("marks > 70 chars as danger (truncated)", () => {
+  it("marks > 60 chars as danger (truncated)", () => {
     const title =
-      "This Is An Extra Long YouTube Title That Definitely Gets Cut Off On Mobile Feeds";
-    expect(title.length).toBeGreaterThan(70);
+      "This Is An Extra Long YouTube Title That Definitely Gets Cut Off On Mobile";
+    expect(title.length).toBeGreaterThan(60);
     const res = evaluateTitleTruncation(title);
     expect(res.status).toBe("danger");
+    expect(res.hint).toContain("Truncated — Will clip with ellipsis in most feeds");
   });
 
   it("handles emoji and non-English characters without crashing", () => {

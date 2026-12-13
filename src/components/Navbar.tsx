@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import { Crown, Flame, LayoutGrid, Moon, Sun } from "lucide-react";
 import { useAppContext } from "./AppShell";
-
-const SPRING_PILL = { type: "spring", stiffness: 400, damping: 30 } as const;
 
 export function Navbar() {
   const pathname = usePathname();
@@ -35,43 +32,27 @@ export function Navbar() {
           <nav aria-label="Primary" className="flex items-center gap-1 min-w-0">
             <Link
               href="/"
-              className={`tactile-btn relative flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap ${
+              className={`tactile-btn flex items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                 isTester
-                  ? "text-[var(--ink)]"
-                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                  : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
-              {isTester ? (
-                <motion.span
-                  layoutId="navbar-tab-pill"
-                  transition={SPRING_PILL}
-                  className="absolute inset-0 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                  aria-hidden="true"
-                />
-              ) : null}
-              <LayoutGrid className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="relative z-10 sm:hidden">Tester</span>
-              <span className="relative z-10 hidden sm:inline">Feed Tester</span>
+              <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Tester</span>
+              <span className="hidden sm:inline">Feed Tester</span>
             </Link>
 
             <Link
               href="/outliers"
-              className={`tactile-btn relative flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap ${
+              className={`tactile-btn flex items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                 isOutliers
-                  ? "text-[var(--ink)]"
-                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  ? "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs"
+                  : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
-              {isOutliers ? (
-                <motion.span
-                  layoutId="navbar-tab-pill"
-                  transition={SPRING_PILL}
-                  className="absolute inset-0 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] shadow-xs"
-                  aria-hidden="true"
-                />
-              ) : null}
-              <Flame className="relative z-10 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="relative z-10">Outliers</span>
+              <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Outliers</span>
             </Link>
           </nav>
         </div>
