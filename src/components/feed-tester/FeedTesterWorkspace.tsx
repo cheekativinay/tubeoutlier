@@ -11,6 +11,10 @@ import {
   validateImageFile,
 } from "@/lib/feed-tester";
 import {
+  analyzeThumbnailStopScroll,
+  type StopScrollAnalysis,
+} from "@/lib/stop-scroll";
+import {
   clearCompetitorVideo,
   clearFeedDraft,
   loadCompetitorVideo,
@@ -46,6 +50,33 @@ export function FeedTesterWorkspace() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [stopScroll, setStopScroll] = useState<StopScrollAnalysis | null>(null);
+
+  const scoredVariant: ActiveVariant =
+    draft.abEnabled && draft.thumbnailB && activeVariant === "B" ? "B" : "A";
+  const scoredThumb =
+    scoredVariant === "B" ? draft.thumbnailB : draft.thumbnailA;
+
+  useEffect(() => {
+    if (!scoredThumb) {
+      setStopScroll(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void analyzeThumbnailStopScroll(scoredThumb, draft.title).then((result) => {
+        if (!cancelled) {
+          setStopScroll(result);
+        }
+      });
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [scoredThumb, draft.title]);
 
   useEffect(() => {
     const saved = loadFeedDraft();
@@ -177,6 +208,8 @@ export function FeedTesterWorkspace() {
           isExporting={isExporting}
           exportStatus={exportStatus}
           isReadingFile={isReadingFile}
+          stopScroll={stopScroll}
+          scoredVariant={draft.abEnabled && draft.thumbnailB ? scoredVariant : null}
           onUpdate={handleUpdate}
           onUploadFile={handleUploadFile}
           onResetSample={handleResetSample}

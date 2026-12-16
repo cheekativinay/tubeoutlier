@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildOutliersCsv,
   classifyFormat,
+  classifyTitleHook,
   computeMedian,
+  computeViewsToSubs,
+  extractTitleFormulas,
   formatDuration,
   getDemoOutliersResult,
   parseChannelInput,
@@ -148,11 +151,15 @@ describe("computeMedian & scoreChannelVideos", () => {
       },
     ];
 
-    const result = scoreChannelVideos(videos);
+    const result = scoreChannelVideos(videos, 2000);
     expect(result.longFormMedianViews).toBe(1000);
     expect(result.shortsMedianViews).toBe(10000);
     expect(result.scored.find((v) => v.id === "l2")?.outlierScore).toBe(5);
+    expect(result.scored.find((v) => v.id === "l2")?.viewsToSubs).toBe(2.5);
     expect(result.scored.find((v) => v.id === "s1")?.outlierScore).toBe(5);
+    expect(result.scored.find((v) => v.id === "s1")?.viewsToSubs).toBe(25);
+    expect(computeViewsToSubs(5000, 0)).toBe(0);
+    expect(computeViewsToSubs(5000, -100)).toBe(0);
   });
 
   it("guards against zero median views without returning NaN or Infinity", () => {
@@ -246,14 +253,49 @@ describe("sanitizeCsvCell & buildOutliersCsv", () => {
       likes: 1000,
       comments: 50,
       outlierScore: 5.2,
+      viewsToSubs: 3.1,
       channelTitle: "@Creator",
       channelId: "UC1234567890123456789012",
       channelAvatarUrl: null,
     };
 
     const csv = buildOutliersCsv([sample]);
+    expect(csv).toContain("Cold-Viral (V/S)");
+    expect(csv).toContain("3.1x");
     expect(csv).toContain("\"'=HYPERLINK(\"\"http://evil.com\"\",\"\"Click, Here\"\")\"");
     expect(csv).toContain("'@Creator");
+  });
+});
+
+describe("classifyTitleHook & extractTitleFormulas", () => {
+  it("classifies proven hook archetypes and builds remix templates", () => {
+    expect(classifyTitleHook("$100 Camera vs $10,000 Cinema Rig")).toBe(
+      "Versus/Comparison"
+    );
+    expect(classifyTitleHook("Stop Using This Font Before You Publish")).toBe(
+      "Negative Warning"
+    );
+    expect(classifyTitleHook("I Tested 100 Thumbnails For 30 Days")).toBe(
+      "First-Person Experiment"
+    );
+    expect(classifyTitleHook("7 Mistakes Killing Your Retention")).toBe(
+      "Number/List"
+    );
+    expect(classifyTitleHook("How One Font Change Doubled Our CTR")).toBe(
+      "Curiosity Gap"
+    );
+
+    const parsed = parseChannelInput("@CreatorLab");
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const demo = getDemoOutliersResult(parsed.lookup);
+    const formulas = extractTitleFormulas(demo.videos, 5);
+
+    expect(formulas).toHaveLength(5);
+    expect(formulas[0]!.outlierScore).toBeGreaterThanOrEqual(
+      formulas[1]!.outlierScore
+    );
+    expect(formulas[0]!.template).toContain("[");
   });
 });
 
@@ -267,6 +309,7 @@ describe("getDemoOutliersResult", () => {
     expect(demo.isDemo).toBe(true);
     expect(demo.longFormMedianViews).toBeGreaterThan(0);
     expect(demo.shortsMedianViews).toBeGreaterThan(0);
+    expect(demo.videos.some((v) => v.viewsToSubs >= 3)).toBe(true);
     expect(demo.videos.some((v) => v.format === "long" && v.outlierScore >= 5)).toBe(true);
     expect(demo.videos.some((v) => v.format === "short" && v.outlierScore >= 5)).toBe(true);
   });

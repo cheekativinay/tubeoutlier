@@ -26,6 +26,7 @@ function makeVideo(overrides: Partial<OutlierVideo>): OutlierVideo {
     channelId: "UC1234567890123456789012",
     channelAvatarUrl: "https://yt3.ggpht.com/ytc/avatar=s176",
     outlierScore: 5.0,
+    viewsToSubs: 2.5,
     ...overrides,
   };
 }
@@ -134,5 +135,22 @@ describe("filterAndSortOutliers", () => {
       "old-long-12x",
       "recent-long-6x",
     ]);
+  });
+
+  it("sorts descending by viewsToSubs (Cold-Viral V/S ratio)", () => {
+    const videos: OutlierVideo[] = [
+      makeVideo({ id: "low-vs", outlierScore: 8, viewsToSubs: 1.4 }),
+      makeVideo({ id: "top-vs", outlierScore: 5, viewsToSubs: 6.2 }),
+      makeVideo({ id: "mid-vs", outlierScore: 10, viewsToSubs: 3.5 }),
+    ];
+
+    const sorted = filterAndSortOutliers(videos, {
+      format: "all",
+      minOutlier: 2,
+      timeframe: "all",
+      sort: "viewsToSubs",
+    });
+
+    expect(sorted.map((v) => v.id)).toEqual(["top-vs", "mid-vs", "low-vs"]);
   });
 });

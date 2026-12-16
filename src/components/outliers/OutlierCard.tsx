@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Flame, TrendingUp } from "lucide-react";
+import { ArrowRight, Flame, Sparkles, TrendingUp } from "lucide-react";
 import { getChannelInitials } from "@/lib/feed-tester";
 import {
+  formatColdViralRatio,
   formatCompactNumber,
   formatOutlierMultiplier,
   formatRelativeDate,
@@ -109,18 +110,44 @@ export function OutlierCard({
           <span className="shrink-0">{formatRelativeDate(video.publishedAt)}</span>
         </div>
 
-        <div className="mt-3 mb-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
-          <div>
-            <span className="font-mono tabular-nums font-semibold text-[var(--ink)]">
-              {formatViewsText(video.views)}
-            </span>
+        <div className="mt-3 mb-4 space-y-2">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs">
+            <div>
+              <span className="font-mono tabular-nums font-semibold text-[var(--ink)]">
+                {formatViewsText(video.views)}
+              </span>
+            </div>
+            <div className="text-[var(--ink-muted)]">
+              vs{" "}
+              <span className="font-mono tabular-nums font-medium text-[var(--ink)]">
+                {formatCompactNumber(formatMedianViews)}
+              </span>{" "}
+              {medianLabel}
+            </div>
           </div>
-          <div className="text-[var(--ink-muted)]">
-            vs{" "}
-            <span className="font-mono tabular-nums font-medium text-[var(--ink)]">
-              {formatCompactNumber(formatMedianViews)}
-            </span>{" "}
-            {medianLabel}
+
+          <div className="flex items-center justify-between gap-2 px-0.5 text-[11px]">
+            <span className="font-medium text-[var(--ink-muted)]">
+              Cold-Viral (V/S)
+            </span>
+            <span
+              className={`font-mono tabular-nums inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-bold ${
+                video.viewsToSubs >= 3
+                  ? "border-amber-400/55 bg-emerald-500/15 text-emerald-700 dark:text-amber-300 shadow-[0_0_12px_rgba(16,185,129,0.18)]"
+                  : video.viewsToSubs > 0
+                    ? "border-[var(--border)] bg-[var(--bg)] text-[var(--ink)]"
+                    : "border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]"
+              }`}
+            >
+              {video.viewsToSubs >= 3 ? (
+                <Sparkles className="h-3 w-3 text-emerald-500 dark:text-amber-300" aria-hidden="true" />
+              ) : null}
+              <span>
+                {video.viewsToSubs > 0
+                  ? `${formatColdViralRatio(video.viewsToSubs)} subs`
+                  : "Hidden subs"}
+              </span>
+            </span>
           </div>
         </div>
 

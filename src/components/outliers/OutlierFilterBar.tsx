@@ -39,6 +39,7 @@ const TIMEFRAME_OPTIONS: { id: TimeframeFilter; label: string }[] = [
 
 const SORT_OPTIONS: { id: SortOption; label: string }[] = [
   { id: "score", label: "Score" },
+  { id: "viewsToSubs", label: "Views / Subs" },
   { id: "views", label: "Views" },
   { id: "newest", label: "Newest" },
 ];

@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Download,
   Eye,
+  Gauge,
   ImagePlus,
   Lock,
   RotateCcw,
@@ -22,7 +23,8 @@ import {
   Upload,
 } from "lucide-react";
 import { evaluateTitleTruncation } from "@/lib/feed-tester";
-import type { ThumbnailDraft } from "@/lib/types";
+import type { StopScrollAnalysis } from "@/lib/stop-scroll";
+import type { ActiveVariant, ThumbnailDraft } from "@/lib/types";
 
 interface TesterControlsProps {
   draft: ThumbnailDraft;
@@ -30,6 +32,8 @@ interface TesterControlsProps {
   isExporting: boolean;
   exportStatus: string | null;
   isReadingFile: boolean;
+  stopScroll: StopScrollAnalysis | null;
+  scoredVariant: ActiveVariant | null;
   onUpdate: (patch: Partial<ThumbnailDraft>) => void;
   onUploadFile: (target: "A" | "B" | "avatar", file: File) => void;
   onResetSample: () => void;
@@ -43,6 +47,8 @@ export function TesterControls({
   isExporting,
   exportStatus,
   isReadingFile,
+  stopScroll,
+  scoredVariant,
   onUpdate,
   onUploadFile,
   onResetSample,
@@ -551,6 +557,70 @@ export function TesterControls({
           ) : null}
         </div>
       </div>
+
+      {/* Client-Side Stop-Scroll Score */}
+      {stopScroll ? (
+        <div
+          aria-label="Stop-Scroll Score readout"
+          className="space-y-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              <Gauge className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>
+                Stop-Scroll Score{scoredVariant ? ` (${scoredVariant})` : ""}
+              </span>
+            </span>
+            <span
+              className={`font-mono tabular-nums rounded-md border px-2 py-0.5 text-xs font-bold ${
+                stopScroll.tier === "strong"
+                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  : stopScroll.tier === "solid"
+                    ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                    : "border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {stopScroll.score}/100
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5 text-[10px]">
+            <div className="rounded bg-[var(--surface)] px-1.5 py-1">
+              <div className="text-[var(--ink-muted)]">Contrast</div>
+              <div className="font-mono tabular-nums font-semibold">
+                {stopScroll.subScores.luminanceContrast}/30
+              </div>
+            </div>
+            <div className="rounded bg-[var(--surface)] px-1.5 py-1">
+              <div className="text-[var(--ink-muted)]">Edge Pop</div>
+              <div className="font-mono tabular-nums font-semibold">
+                {stopScroll.subScores.darkFeedPop}/25
+              </div>
+            </div>
+            <div className="rounded bg-[var(--surface)] px-1.5 py-1">
+              <div className="text-[var(--ink-muted)]">Safe Zone</div>
+              <div className="font-mono tabular-nums font-semibold">
+                {stopScroll.subScores.safeZoneClarity}/25
+              </div>
+            </div>
+            <div className="rounded bg-[var(--surface)] px-1.5 py-1">
+              <div className="text-[var(--ink-muted)]">Title</div>
+              <div className="font-mono tabular-nums font-semibold">
+                {stopScroll.subScores.titleSafety}/20
+              </div>
+            </div>
+          </div>
+
+          <ul className="space-y-1 text-[11px] leading-snug text-[var(--ink-muted)]">
+            {stopScroll.fixes.map((fix) => (
+              <li key={fix} className="flex items-start gap-1.5">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                <span>{fix}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {/* Primary CTA */}
       <div className="space-y-1.5 pt-1">

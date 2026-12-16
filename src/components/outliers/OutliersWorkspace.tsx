@@ -33,6 +33,7 @@ import {
 import type { WatchlistChannel } from "@/lib/types";
 import {
   buildOutliersCsv,
+  extractTitleFormulas,
   parseChannelInput,
   type OutlierChannelResult,
   type OutlierVideo,
@@ -40,6 +41,7 @@ import {
 import { OutlierCard } from "./OutlierCard";
 import { OutlierControlsBar } from "./OutlierControlsBar";
 import { OutlierFilterBar } from "./OutlierFilterBar";
+import { TitleFormulaPanel } from "./TitleFormulaPanel";
 
 interface ScanApiResponse {
   results: OutlierChannelResult[];
@@ -286,6 +288,11 @@ export function OutliersWorkspace() {
   const visibleVideos = useMemo(
     () => filterAndSortOutliers(allVideos, filters),
     [allVideos, filters]
+  );
+
+  const extractedFormulas = useMemo(
+    () => extractTitleFormulas(visibleVideos, 5),
+    [visibleVideos]
   );
 
   const handleUpdateFilters = (patch: Partial<OutlierFilterState>) => {
@@ -548,15 +555,23 @@ export function OutliersWorkspace() {
           ) : null}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {visibleVideos.map((video) => (
-            <OutlierCard
-              key={`${video.channelId}-${video.id}`}
-              video={video}
-              formatMedianViews={getMedianForVideo(video, channelResults)}
-              onTestNextToThis={handleTestNextToThis}
-            />
-          ))}
+        <div className="space-y-5">
+          <TitleFormulaPanel
+            formulas={extractedFormulas}
+            isPro={proState.isPro}
+            onOpenUpgrade={openUpgradeModal}
+          />
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {visibleVideos.map((video) => (
+              <OutlierCard
+                key={`${video.channelId}-${video.id}`}
+                video={video}
+                formatMedianViews={getMedianForVideo(video, channelResults)}
+                onTestNextToThis={handleTestNextToThis}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

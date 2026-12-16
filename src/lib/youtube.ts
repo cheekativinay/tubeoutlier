@@ -24,6 +24,23 @@ export interface RawYouTubeVideo {
 
 export interface OutlierVideo extends RawYouTubeVideo {
   outlierScore: number;
+  viewsToSubs: number;
+}
+
+export type TitleHookArchetype =
+  | "Curiosity Gap"
+  | "First-Person Experiment"
+  | "Negative Warning"
+  | "Number/List"
+  | "Versus/Comparison";
+
+export interface ExtractedTitleFormula {
+  id: string;
+  archetype: TitleHookArchetype;
+  template: string;
+  sourceTitle: string;
+  outlierScore: number;
+  viewsToSubs: number;
 }
 
 export interface OutlierChannelResult {
@@ -244,7 +261,22 @@ export function computeMedian(values: number[]): number {
   return Math.round((left + right) / 2);
 }
 
-export function scoreChannelVideos(videos: RawYouTubeVideo[]): {
+export function computeViewsToSubs(views: number, subscriberCount: number): number {
+  if (
+    !Number.isFinite(views) ||
+    !Number.isFinite(subscriberCount) ||
+    views <= 0 ||
+    subscriberCount <= 0
+  ) {
+    return 0;
+  }
+  return Number((views / subscriberCount).toFixed(2));
+}
+
+export function scoreChannelVideos(
+  videos: RawYouTubeVideo[],
+  subscriberCount: number = 0
+): {
   longFormMedianViews: number;
   shortsMedianViews: number;
   scored: OutlierVideo[];
@@ -264,9 +296,11 @@ export function scoreChannelVideos(videos: RawYouTubeVideo[]): {
       video.format === "short" ? shortsMedianViews : longFormMedianViews;
     const outlierScore =
       median > 0 ? Number((video.views / median).toFixed(2)) : 0;
+    const viewsToSubs = computeViewsToSubs(video.views, subscriberCount);
     return {
       ...video,
       outlierScore,
+      viewsToSubs,
     };
   });
 
@@ -275,6 +309,111 @@ export function scoreChannelVideos(videos: RawYouTubeVideo[]): {
     shortsMedianViews,
     scored,
   };
+}
+
+export function classifyTitleHook(title: string): TitleHookArchetype {
+  const clean = title.trim();
+  if (
+    /\bvs\.?\b|\bcompared to\b|\binstead of\b|\bcheaper than\b|\bbetter than\b/i.test(
+      clean
+    )
+  ) {
+    return "Versus/Comparison";
+  }
+  if (
+    /\bi\s+(?:tried|tested|built|spent|lived|ate|quit|rebuilt|worked|used|bought|made|switched|finally|ran)\b|\bmy\s+\d+/i.test(
+      clean
+    )
+  ) {
+    return "First-Person Experiment";
+  }
+  if (
+    /(?:\b\d+\s+(?:rules|ways|things|tips|mistakes|steps|secrets|reasons|habits|lessons)\b|^\d+\s+)/i.test(
+      clean
+    )
+  ) {
+    return "Number/List";
+  }
+  if (
+    /\bdon'?t\b|\bnever\b|\bstop\b|\bavoid\b|\bmistakes?\b|\bruined\b|\bworst\b|\bfail(?:ed|s|ing)?\b|\bdie\b|\bburn\s*out\b/i.test(
+      clean
+    )
+  ) {
+    return "Negative Warning";
+  }
+  return "Curiosity Gap";
+}
+
+export function buildTitleTemplate(
+  title: string,
+  archetype: TitleHookArchetype
+): string {
+  const cleaned = title.replace(/#shorts/gi, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "[Compelling Outcome] That [Unexpected Twist]";
+
+  const parameterized = cleaned
+    .replace(/\$\d[\d,.]*[kmb]?/gi, "[Budget]")
+    .replace(/\b\d+(?:\.\d+)?%/g, "[%]")
+    .replace(/\b(?:month|day|week|year|hour|minute|second)s?\s+\d+\b/gi, "[Timeframe]")
+    .replace(/\b\d+\s+(?:months?|days?|weeks?|years?|hours?|minutes?|seconds?)\b/gi, "[Timeframe]")
+    .replace(/\b\d[\d,.]*\b/g, "[N]");
+
+  if (parameterized !== cleaned && parameterized.length <= 84) {
+    return parameterized;
+  }
+
+  switch (archetype) {
+    case "Versus/Comparison":
+      return "[Expensive Option] vs [Budget Alternative] — Honest Result";
+    case "Negative Warning":
+      return "Why [Target Audience] Fail at [Goal] (Avoid [Common Mistake])";
+    case "First-Person Experiment":
+      return "I Tested [Strategy/Tool] for [Timeframe] — Here's What Happened";
+    case "Number/List":
+      return "[N] [Niche Rules/Mistakes] That Actually Changed [Outcome]";
+    case "Curiosity Gap":
+    default:
+      return parameterized.length > 0
+        ? parameterized
+        : "Why [Surprising Claim] Changes [Desired Result]";
+  }
+}
+
+export function extractTitleFormulas(
+  videos: OutlierVideo[],
+  limit: number = 5
+): ExtractedTitleFormula[] {
+  if (videos.length === 0 || limit <= 0) return [];
+
+  const ranked = [...videos].sort((a, b) => {
+    if (b.outlierScore !== a.outlierScore) {
+      return b.outlierScore - a.outlierScore;
+    }
+    return b.views - a.views;
+  });
+
+  const picked: ExtractedTitleFormula[] = [];
+  const seenTemplates = new Set<string>();
+
+  for (const video of ranked) {
+    if (picked.length >= limit) break;
+    const archetype = classifyTitleHook(video.title);
+    const template = buildTitleTemplate(video.title, archetype);
+    const dedupeKey = `${archetype}:${template.toLowerCase()}`;
+    if (seenTemplates.has(dedupeKey)) continue;
+    seenTemplates.add(dedupeKey);
+
+    picked.push({
+      id: `${video.channelId}-${video.id}`,
+      archetype,
+      template,
+      sourceTitle: video.title,
+      outlierScore: video.outlierScore,
+      viewsToSubs: video.viewsToSubs,
+    });
+  }
+
+  return picked;
 }
 
 const FORMULA_PREFIX_REGEX = /^[\s\u00A0]*[=+\-@\t\r]/;
@@ -294,6 +433,7 @@ export function buildOutliersCsv(videos: OutlierVideo[]): string {
     "Channel",
     "Format",
     "Outlier Score",
+    "Cold-Viral (V/S)",
     "Views",
     "Likes",
     "Comments",
@@ -308,6 +448,7 @@ export function buildOutliersCsv(videos: OutlierVideo[]): string {
     sanitizeCsvCell(v.channelTitle),
     sanitizeCsvCell(v.format === "short" ? "Short" : "Long-form"),
     sanitizeCsvCell(`${v.outlierScore}x`),
+    sanitizeCsvCell(`${v.viewsToSubs}x`),
     sanitizeCsvCell(v.views),
     sanitizeCsvCell(v.likes),
     sanitizeCsvCell(v.comments),
@@ -568,15 +709,16 @@ export async function fetchChannelOutliers(
     };
   });
 
+  const subscriberCount = Number(channel.statistics?.subscriberCount ?? 0) || 0;
   const { longFormMedianViews, shortsMedianViews, scored } =
-    scoreChannelVideos(rawVideos);
+    scoreChannelVideos(rawVideos, subscriberCount);
 
   return {
     channelId: channel.id,
     channelTitle: channel.snippet.title,
     channelHandle: channel.snippet.customUrl ?? null,
     channelAvatarUrl,
-    subscriberCount: Number(channel.statistics?.subscriberCount ?? 0) || 0,
+    subscriberCount,
     longFormMedianViews,
     shortsMedianViews,
     videos: scored,
@@ -736,15 +878,16 @@ export function getDemoOutliersResult(
     channelAvatarUrl: null,
   }));
 
+  const demoSubscriberCount = 284000;
   const { longFormMedianViews, shortsMedianViews, scored } =
-    scoreChannelVideos(rawVideos);
+    scoreChannelVideos(rawVideos, demoSubscriberCount);
 
   return {
     channelId: lookup.kind === "id" ? lookup.value : `UC_DEMO_${channelTitle}`,
     channelTitle,
     channelHandle: cleanLabel,
     channelAvatarUrl: null,
-    subscriberCount: 284000,
+    subscriberCount: demoSubscriberCount,
     longFormMedianViews,
     shortsMedianViews,
     videos: scored,

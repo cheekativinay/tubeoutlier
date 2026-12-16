@@ -15,24 +15,24 @@ interface UpgradeModalProps {
 
 const PLAN_COMPARISON = [
   {
-    feature: "Feed Thumbnail Tester",
-    free: "Unlimited",
-    pro: "Unlimited",
-  },
-  {
-    feature: "2× Retina PNG Export",
-    free: "Watermarked",
-    pro: "Watermark-free",
-  },
-  {
-    feature: "Outlier Watchlist Scan",
+    feature: "25-Channel Competitor Radar",
     free: "3 channels",
     pro: "25 channels",
   },
   {
-    feature: "CSV Outlier Export",
+    feature: "Full Niche Title Formula Extractor",
+    free: "Top 2 hooks",
+    pro: "All hooks + copy",
+  },
+  {
+    feature: "Cold-Viral (V/S) CSV Export",
     free: "Locked",
     pro: "Full CSV",
+  },
+  {
+    feature: "Watermark-free 2× PNG Decks",
+    free: "Watermarked",
+    pro: "Watermark-free",
   },
 ] as const;
 
@@ -154,11 +154,11 @@ export function UpgradeModal({
                   <Crown className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="upgrade-modal-title" className="text-base font-bold tracking-tight">
-                    Unlock TubeOutlier Pro
+                  <h2 id="upgrade-modal-title" className="text-base font-bold tracking-tight leading-snug">
+                    Find 10x Breakout Video Ideas Before You Film
                   </h2>
                   <p className="font-mono tabular-nums text-xs text-[var(--ink-muted)]">
-                    ₹299/mo · $9/mo · or $19 one-time
+                    ₹149 one-time · $9 one-time (First 50 creators)
                   </p>
                 </div>
               </div>
@@ -231,7 +231,7 @@ export function UpgradeModal({
                         rel="noopener noreferrer"
                         className="tactile-btn flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
                       >
-                        <span>Pay ₹299 (Razorpay)</span>
+                        <span>Founding Pass · ₹149</span>
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : null}
@@ -243,7 +243,7 @@ export function UpgradeModal({
                         rel="noopener noreferrer"
                         className="tactile-btn flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-semibold hover:bg-[var(--bg)]"
                       >
-                        <span>Pay $9 (Global)</span>
+                        <span>Founding Pass · $9</span>
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : null}

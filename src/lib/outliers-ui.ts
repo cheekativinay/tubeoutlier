@@ -6,7 +6,7 @@ import type { OutlierChannelResult, OutlierVideo } from "./youtube";
 export type FormatFilter = "long" | "short" | "all";
 export type MinOutlierFilter = 2 | 5 | 10;
 export type TimeframeFilter = "30d" | "90d" | "1y" | "all";
-export type SortOption = "score" | "views" | "newest";
+export type SortOption = "score" | "views" | "viewsToSubs" | "newest";
 
 export interface OutlierFilterState {
   format: FormatFilter;
@@ -50,6 +50,12 @@ export function formatOutlierMultiplier(score: number): string {
   if (!Number.isFinite(score) || score <= 0) return "0.0x";
   if (score >= 100) return `${Math.round(score)}x`;
   return `${score.toFixed(1)}x`;
+}
+
+export function formatColdViralRatio(ratio: number): string {
+  if (!Number.isFinite(ratio) || ratio <= 0) return "—";
+  if (ratio >= 100) return `${Math.round(ratio)}x`;
+  return `${ratio.toFixed(1)}x`;
 }
 
 export function formatCompactNumber(value: number): string {
@@ -154,6 +160,15 @@ export function filterAndSortOutliers(
   });
 
   return [...filtered].sort((a, b) => {
+    if (filters.sort === "viewsToSubs") {
+      if (b.viewsToSubs !== a.viewsToSubs) {
+        return b.viewsToSubs - a.viewsToSubs;
+      }
+      if (b.outlierScore !== a.outlierScore) {
+        return b.outlierScore - a.outlierScore;
+      }
+      return b.views - a.views;
+    }
     if (filters.sort === "views") {
       return b.views - a.views;
     }
