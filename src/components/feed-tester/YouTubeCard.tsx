@@ -47,9 +47,13 @@ export function YouTubeCard({
   const titleColor = isDark ? "text-[#F1F1F1]" : "text-[#0F0F0F]";
   const metaColor = isDark ? "text-[#AAAAAA]" : "text-[#606060]";
   const initials = avatarInitials ?? getChannelInitials(channelName);
-  const displayTitle = title.trim() || "Untitled Video — Add Your Title";
-  const displayChannel = channelName.trim() || "Your Channel";
-  const displayDuration = duration.trim() || "10:00";
+  const displayTitle = title.trim() || "Untitled Video";
+  const displayChannel = channelName.trim();
+  const displayDuration = duration.trim();
+  const displayViews = viewsText.trim();
+  const displayPublished = publishedText.trim();
+  const viewsAgeParts = [displayViews, displayPublished].filter(Boolean);
+  const mobileMetaParts = [displayChannel, displayViews, displayPublished].filter(Boolean);
 
   const imageFilter = [
     blurPx > 0 ? `blur(${blurPx}px)` : "",
@@ -104,9 +108,11 @@ export function YouTubeCard({
               {variantBadge}
             </span>
           ) : null}
-          <span className="font-mono tabular-nums absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-1 py-0.5 text-[11px] font-semibold leading-none text-white">
-            {displayDuration}
-          </span>
+          {displayDuration ? (
+            <span className="font-mono tabular-nums absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-1 py-0.5 text-[11px] font-semibold leading-none text-white">
+              {displayDuration}
+            </span>
+          ) : null}
           {safeZoneOverlay}
         </div>
 
@@ -116,12 +122,20 @@ export function YouTubeCard({
           >
             {displayTitle}
           </h3>
-          <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
-            {displayChannel}
-          </p>
-          <p className={`truncate text-[12px] ${metaColor}`}>
-            <span className="font-mono tabular-nums">{viewsText}</span> · {publishedText}
-          </p>
+          {displayChannel ? (
+            <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
+              {displayChannel}
+            </p>
+          ) : null}
+          {viewsAgeParts.length > 0 ? (
+            <p className={`truncate text-[12px] ${metaColor}`}>
+              {displayViews ? (
+                <span className="font-mono tabular-nums">{displayViews}</span>
+              ) : null}
+              {displayViews && displayPublished ? " · " : null}
+              {displayPublished}
+            </p>
+          ) : null}
         </div>
 
         <MoreVertical
@@ -169,9 +183,11 @@ export function YouTubeCard({
             {variantBadge}
           </span>
         ) : null}
-        <span className="font-mono tabular-nums absolute bottom-2 right-2 rounded-[4px] bg-black/80 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
-          {displayDuration}
-        </span>
+        {displayDuration ? (
+          <span className="font-mono tabular-nums absolute bottom-2 right-2 rounded-[4px] bg-black/80 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+            {displayDuration}
+          </span>
+        ) : null}
         {safeZoneOverlay}
       </div>
 
@@ -187,7 +203,7 @@ export function YouTubeCard({
           {avatarUrl ? (
             <img
               src={avatarUrl}
-              alt={displayChannel}
+              alt={displayChannel || "Channel avatar"}
               className="h-full w-full object-cover"
             />
           ) : (
@@ -202,20 +218,32 @@ export function YouTubeCard({
             {displayTitle}
           </h3>
           {surface === "mobile" ? (
-            <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
-              {displayChannel} ·{" "}
-              <span className="font-mono tabular-nums">{viewsText}</span> ·{" "}
-              {publishedText}
-            </p>
-          ) : (
-            <div className={`mt-1 text-[13px] leading-[1.35] ${metaColor}`}>
-              <p className="truncate">{displayChannel}</p>
-              <p className="truncate">
-                <span className="font-mono tabular-nums">{viewsText}</span> ·{" "}
-                {publishedText}
+            mobileMetaParts.length > 0 ? (
+              <p className={`mt-1 truncate text-[12px] ${metaColor}`}>
+                {mobileMetaParts.map((part, idx) => (
+                  <span key={`${part}-${idx}`}>
+                    {idx > 0 ? " · " : null}
+                    <span className={part === displayViews ? "font-mono tabular-nums" : undefined}>
+                      {part}
+                    </span>
+                  </span>
+                ))}
               </p>
+            ) : null
+          ) : displayChannel || viewsAgeParts.length > 0 ? (
+            <div className={`mt-1 text-[13px] leading-[1.35] ${metaColor}`}>
+              {displayChannel ? <p className="truncate">{displayChannel}</p> : null}
+              {viewsAgeParts.length > 0 ? (
+                <p className="truncate">
+                  {displayViews ? (
+                    <span className="font-mono tabular-nums">{displayViews}</span>
+                  ) : null}
+                  {displayViews && displayPublished ? " · " : null}
+                  {displayPublished}
+                </p>
+              ) : null}
             </div>
-          )}
+          ) : null}
         </div>
 
         <MoreVertical

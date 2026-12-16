@@ -134,22 +134,24 @@ async function drawYouTubeCard(
     ctx.restore();
   }
 
-  // Duration badge
-  const durationLabel = input.duration.trim() || "10:00";
-  ctx.save();
-  ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-  const badgeW = Math.max(44, Math.ceil(ctx.measureText(durationLabel).width) + 14);
-  const badgeH = 22;
-  const badgeX = x + cardWidth - badgeW - 10;
-  const badgeY = y + thumbHeight - badgeH - 10;
-  drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 5);
-  ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
-  ctx.fill();
-  ctx.fillStyle = "#FFFFFF";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(durationLabel, badgeX + badgeW / 2, badgeY + badgeH / 2 + 0.5);
-  ctx.restore();
+  // Duration badge (only draw when set)
+  const durationLabel = input.duration.trim();
+  if (durationLabel) {
+    ctx.save();
+    ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+    const badgeW = Math.max(44, Math.ceil(ctx.measureText(durationLabel).width) + 14);
+    const badgeH = 22;
+    const badgeX = x + cardWidth - badgeW - 10;
+    const badgeY = y + thumbHeight - badgeH - 10;
+    drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 5);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(durationLabel, badgeX + badgeW / 2, badgeY + badgeH / 2 + 0.5);
+    ctx.restore();
+  }
 
   // Avatar
   const metaTop = y + thumbHeight + 14;
@@ -202,12 +204,16 @@ async function drawYouTubeCard(
   const metaLineY = metaTop + lines.length * 22 + 6;
   ctx.font = "400 13px system-ui, -apple-system, sans-serif";
   ctx.fillStyle = metaColor;
-  ctx.fillText(input.channelName.trim() || "Your Channel", textX, metaLineY);
-  ctx.fillText(
-    `${input.viewsText.trim() || "48K views"} · ${input.publishedText.trim() || "3 hours ago"}`,
-    textX,
-    metaLineY + 18
-  );
+  const channelLabel = input.channelName.trim();
+  const viewsAgeLabel = [input.viewsText.trim(), input.publishedText.trim()]
+    .filter(Boolean)
+    .join(" · ");
+  if (channelLabel) {
+    ctx.fillText(channelLabel, textX, metaLineY);
+  }
+  if (viewsAgeLabel) {
+    ctx.fillText(viewsAgeLabel, textX, channelLabel ? metaLineY + 18 : metaLineY);
+  }
 }
 
 export async function exportFeedPreviewPng(input: ExportCardInput): Promise<void> {

@@ -167,10 +167,10 @@ export function createDefaultDraft(): ThumbnailDraft {
 export function createEmptyDraft(): ThumbnailDraft {
   return {
     title: "",
-    channelName: "Your Channel",
-    duration: "10:00",
-    viewsText: "48K views",
-    publishedText: "3 hours ago",
+    channelName: "",
+    duration: "",
+    viewsText: "",
+    publishedText: "",
     thumbnailA: null,
     thumbnailB: null,
     avatarUrl: null,

@@ -351,7 +351,7 @@ export function TesterControls({
             maxLength={80}
             value={draft.channelName}
             onChange={(e) => onUpdate({ channelName: e.target.value })}
-            placeholder="Your Channel"
+            placeholder="Channel name"
             className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 text-sm outline-none focus:border-[var(--accent)]"
           />
         </div>
@@ -431,6 +431,7 @@ export function TesterControls({
                   maxLength={40}
                   value={draft.viewsText}
                   onChange={(e) => onUpdate({ viewsText: e.target.value })}
+                  placeholder="e.g. 48K views"
                   className="h-8 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 text-xs outline-none focus:border-[var(--accent)]"
                 />
               </div>
@@ -444,6 +445,7 @@ export function TesterControls({
                   maxLength={40}
                   value={draft.publishedText}
                   onChange={(e) => onUpdate({ publishedText: e.target.value })}
+                  placeholder="e.g. 3 hours ago"
                   className="h-8 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 text-xs outline-none focus:border-[var(--accent)]"
                 />
               </div>
