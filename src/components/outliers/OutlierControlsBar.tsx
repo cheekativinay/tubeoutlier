@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import {
   BookmarkPlus,
   Crown,
@@ -19,6 +20,7 @@ import type { WatchlistChannel } from "@/lib/types";
 interface OutlierControlsBarProps {
   query: string;
   onQueryChange: (value: string) => void;
+  onClearInput: () => void;
   onScanSubmit: () => void;
   onSelectPreset: (handle: string) => void;
   onAddToWatchlist: () => void;
@@ -36,6 +38,7 @@ interface OutlierControlsBarProps {
 export function OutlierControlsBar({
   query,
   onQueryChange,
+  onClearInput,
   onScanSubmit,
   onSelectPreset,
   onAddToWatchlist,
@@ -49,6 +52,7 @@ export function OutlierControlsBar({
   isPro,
   inlineHint,
 }: OutlierControlsBarProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const maxWatchlist = isPro ? PRO_WATCHLIST_LIMIT : FREE_WATCHLIST_LIMIT;
   const isAtFreeCap = !isPro && watchlist.length >= FREE_WATCHLIST_LIMIT;
 
@@ -70,13 +74,28 @@ export function OutlierControlsBar({
             aria-hidden="true"
           />
           <input
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Paste @handle, UC... channel ID, or youtube.com/@handle"
             aria-label="YouTube channel handle, ID, or URL"
-            className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-10 pr-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--ink-muted)] focus:outline-none"
+            className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-10 pr-10 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--ink-muted)] focus:outline-none"
           />
+          {query.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClearInput();
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear channel input"
+              title="Clear channel input"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

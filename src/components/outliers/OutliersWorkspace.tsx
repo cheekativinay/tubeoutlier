@@ -8,7 +8,9 @@ import {
   FilterX,
   FlaskConical,
   RefreshCw,
+  Search,
   Sparkles,
+  X,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppShell";
 import {
@@ -80,7 +82,7 @@ export function OutliersWorkspace() {
   const router = useRouter();
   const { proState, openUpgradeModal } = useAppContext();
 
-  const [query, setQuery] = useState(STARTER_PRESETS[0]!.handle);
+  const [query, setQuery] = useState("");
   const [watchlist, setWatchlist] = useState<WatchlistChannel[]>([]);
   const [filters, setFilters] = useState<OutlierFilterState>(
     DEFAULT_FILTER_STATE
@@ -93,11 +95,9 @@ export function OutliersWorkspace() {
   const [activeTargetLabel, setActiveTargetLabel] = useState<string | null>(
     null
   );
-  const [lastScannedChannels, setLastScannedChannels] = useState<string[]>([
-    STARTER_PRESETS[0]!.handle,
-  ]);
+  const [lastScannedChannels, setLastScannedChannels] = useState<string[]>([]);
 
-  const [isScanning, setIsScanning] = useState(true);
+  const [isScanning, setIsScanning] = useState(false);
   const [inlineHint, setInlineHint] = useState<string | null>(null);
   const [errorState, setErrorState] = useState<{
     code: string;
@@ -162,12 +162,28 @@ export function OutliersWorkspace() {
 
   useEffect(() => {
     setWatchlist(loadWatchlist());
-    void runScan([STARTER_PRESETS[0]!.handle], STARTER_PRESETS[0]!.handle);
 
     return () => {
       abortRef.current?.abort();
     };
-  }, [runScan]);
+  }, []);
+
+  const handleClearInput = () => {
+    setQuery("");
+    if (inlineHint) setInlineHint(null);
+    if (errorState) setErrorState(null);
+  };
+
+  const handleClearResults = () => {
+    abortRef.current?.abort();
+    setQuery("");
+    setChannelResults([]);
+    setActiveTargetLabel(null);
+    setLastScannedChannels([]);
+    setErrorState(null);
+    setInlineHint(null);
+    setIsScanning(false);
+  };
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -370,6 +386,7 @@ export function OutliersWorkspace() {
       <OutlierControlsBar
         query={query}
         onQueryChange={handleQueryChange}
+        onClearInput={handleClearInput}
         onScanSubmit={handleScanSubmit}
         onSelectPreset={handleSelectPreset}
         onAddToWatchlist={handleAddToWatchlist}
@@ -449,6 +466,15 @@ export function OutliersWorkspace() {
               </span>
             ) : null}
           </div>
+
+          <button
+            type="button"
+            onClick={handleClearResults}
+            className="tactile-btn inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+            <span>Clear Results</span>
+          </button>
         </div>
       ) : null}
 
@@ -462,9 +488,39 @@ export function OutliersWorkspace() {
         onExportCsv={handleExportCsv}
       />
 
-      {/* Results Stage: Loading / Empty / Cards */}
+      {/* Results Stage: Loading / Idle / Empty / Cards */}
       {isScanning ? (
         <SkeletonCards />
+      ) : channelResults.length === 0 && !errorState ? (
+        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center">
+          <Search
+            className="h-9 w-9 text-[var(--ink-muted)]"
+            aria-hidden="true"
+          />
+          <h2 className="mt-3 text-base font-bold tracking-tight text-[var(--ink)]">
+            Scan any YouTube channel for outliers
+          </h2>
+          <p className="mt-1 max-w-md text-xs sm:text-sm text-[var(--ink-muted)]">
+            Paste a <code className="text-[var(--ink)]">@handle</code>,{" "}
+            <code className="text-[var(--ink)]">UC...</code> ID, or channel URL
+            above, or try a starter niche below.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {STARTER_PRESETS.map((preset) => (
+              <button
+                key={preset.handle}
+                type="button"
+                onClick={() => handleSelectPreset(preset.handle)}
+                className="tactile-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]/60 cursor-pointer"
+              >
+                <span>{preset.label}</span>
+                <span className="font-normal text-[var(--ink-muted)]">
+                  · {preset.niche}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       ) : visibleVideos.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center">
           <FilterX
