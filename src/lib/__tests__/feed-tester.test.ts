@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_NEIGHBOR_VIDEOS,
   evaluateTitleTruncation,
   getChannelInitials,
   validateImageFile,
 } from "@/lib/feed-tester";
 
 describe("evaluateTitleTruncation", () => {
-  it("marks <= 42 chars as safe", () => {
+  it("marks 0 chars as empty neutral state", () => {
+    const res = evaluateTitleTruncation("   ");
+    expect(res.length).toBe(0);
+    expect(res.status).toBe("empty");
+    expect(res.label).toBe("Enter a title");
+  });
+
+  it("marks 1-42 chars as safe", () => {
     const res = evaluateTitleTruncation("I Tested 100 Thumbnails — 3 Rules Matter");
     expect(res.length).toBe(40);
     expect(res.status).toBe("safe");
@@ -34,6 +42,10 @@ describe("evaluateTitleTruncation", () => {
     const res = evaluateTitleTruncation("🔥 100億円の挑戦 — 日本語タイトルテスト");
     expect(res.length).toBeGreaterThan(0);
     expect(res.status).toBe("safe");
+  });
+
+  it("provides at least 5 default neighbor cards to balance 6-card Desktop Grid", () => {
+    expect(DEFAULT_NEIGHBOR_VIDEOS.length).toBeGreaterThanOrEqual(5);
   });
 });
 

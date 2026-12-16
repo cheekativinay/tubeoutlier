@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { loadProState, loadTheme, saveProState, saveTheme } from "@/lib/storage";
 import type { ProState, ThemeMode } from "@/lib/types";
+import { HelpModal } from "./HelpModal";
 import { Navbar } from "./Navbar";
 import { UpgradeModal } from "./UpgradeModal";
 
@@ -13,6 +14,7 @@ interface AppContextValue {
   proState: ProState;
   setProStatus: (next: ProState) => void;
   openUpgradeModal: () => void;
+  openHelpModal: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -33,6 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     planLabel: null,
   });
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     const savedTheme = loadTheme();
@@ -83,6 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           proState,
           setProStatus,
           openUpgradeModal: () => setUpgradeOpen(true),
+          openHelpModal: () => setHelpOpen(true),
         }}
       >
         <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -94,6 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             proState={proState}
             onProStatusChange={setProStatus}
           />
+          <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
         </div>
       </AppContext.Provider>
     </MotionConfig>

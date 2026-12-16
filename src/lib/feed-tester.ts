@@ -12,6 +12,15 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 export function evaluateTitleTruncation(title: string): TitleEvaluation {
   const length = [...title.trim()].length;
 
+  if (length === 0) {
+    return {
+      length: 0,
+      status: "empty",
+      label: "Enter a title",
+      hint: "Add a crisp title (<= 42 chars stays untruncated everywhere)",
+    };
+  }
+
   if (length <= 42) {
     return {
       length,
@@ -261,5 +270,25 @@ export const DEFAULT_NEIGHBOR_VIDEOS: NeighborVideo[] = [
     }),
     avatarInitials: "LK",
     avatarColor: "#D97706",
+  },
+  {
+    id: "neighbor-5",
+    title: "Audio First: Why Mic Distance Beats Expensive Plugins",
+    channelName: "Waveform Lab",
+    duration: "08:52",
+    viewsText: "312K views",
+    publishedText: "9 days ago",
+    thumbnailUrl: makeSvgThumbnail({
+      bgStart: "#181E29",
+      bgEnd: "#0C1017",
+      accent: "#A78BFA",
+      pillText: "AUDIO LAB",
+      headline: "CLEAN MIC",
+      subline: "Zero-budget room acoustics guide",
+      badgeValue: "+48%",
+      badgeLabel: "AVG VIEW %",
+    }),
+    avatarInitials: "WL",
+    avatarColor: "#7C3AED",
   },
 ];

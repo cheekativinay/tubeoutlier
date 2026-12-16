@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Flame, Sparkles, TrendingUp } from "lucide-react";
+import { InfoTooltip } from "@/components/InfoTooltip";
 import { getChannelInitials } from "@/lib/feed-tester";
 import {
   formatColdViralRatio,
@@ -127,8 +128,12 @@ export function OutlierCard({
           </div>
 
           <div className="flex items-center justify-between gap-2 px-0.5 text-[11px]">
-            <span className="font-medium text-[var(--ink-muted)]">
-              Cold-Viral (V/S)
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-muted)]">
+              <span>Cold-Viral (V/S)</span>
+              <InfoTooltip
+                label="Cold-Viral (V/S)"
+                content="Views ÷ Subscribers. 3x+ proves YouTube pushed this topic to cold non-subscribers—great for small channels."
+              />
             </span>
             <span
               className={`font-mono tabular-nums inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-bold ${

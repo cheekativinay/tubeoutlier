@@ -6,7 +6,7 @@ export type AbCompareMode = "single" | "side-by-side";
 
 export type ActiveVariant = "A" | "B";
 
-export type TitleMeterStatus = "safe" | "warning" | "danger";
+export type TitleMeterStatus = "empty" | "safe" | "warning" | "danger";
 
 export interface TitleEvaluation {
   length: number;

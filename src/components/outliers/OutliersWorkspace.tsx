@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useAppContext } from "@/components/AppShell";
+import { QuickStartStrip } from "@/components/QuickStartStrip";
 import {
   DEFAULT_FILTER_STATE,
   FREE_WATCHLIST_LIMIT,
@@ -345,6 +346,11 @@ export function OutliersWorkspace() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-3 py-5 sm:px-6 sm:py-6">
+      <QuickStartStrip
+        storageKey="outliers"
+        text="How it works: 1) Paste any competitor @handle → 2) Spot 5x+ Outliers & 3x+ Cold-Viral (V/S) topics → 3) Click 'Test My Thumbnail Next to This'."
+      />
+
       {/* Studio Page Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>

@@ -13,7 +13,10 @@ const STORAGE_KEYS = {
   pro: "tubeoutlier:pro-state:v1",
   watchlist: "tubeoutlier:watchlist:v1",
   competitor: "tubeoutlier:competitor-video:v1",
+  quickStart: "tubeoutlier:quickstart-dismissed:v1",
 } as const;
+
+export type QuickStartKey = "tester" | "outliers";
 
 const themeSchema = z.enum(["light", "dark"]);
 
@@ -192,6 +195,25 @@ export function clearCompetitorVideo(): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.removeItem(STORAGE_KEYS.competitor);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadQuickStartDismissed(key: QuickStartKey): boolean {
+  if (!isBrowser()) return false;
+  try {
+    const raw = window.localStorage.getItem(`${STORAGE_KEYS.quickStart}:${key}`);
+    return raw === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveQuickStartDismissed(key: QuickStartKey): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.setItem(`${STORAGE_KEYS.quickStart}:${key}`, "1");
   } catch {
     // Ignore storage errors
   }

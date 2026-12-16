@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Crown, ExternalLink, KeyRound, Lock, X } from "lucide-react";
+import { CheckCircle2, ExternalLink, KeyRound, Lock, X } from "lucide-react";
 import { sanitizeExternalCheckoutUrl } from "@/lib/site";
 import type { ProState } from "@/lib/types";
 
@@ -150,9 +150,11 @@ export function UpgradeModal({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/15 text-[var(--accent)]">
-                  <Crown className="h-4 w-4" aria-hidden="true" />
-                </span>
+                <img
+                  src="/logo.png"
+                  alt="TubeOutlier"
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-black/10 dark:ring-white/10"
+                />
                 <div>
                   <h2 id="upgrade-modal-title" className="text-base font-bold tracking-tight leading-snug">
                     Find 10x Breakout Video Ideas Before You Film

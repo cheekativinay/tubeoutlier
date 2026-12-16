@@ -1,7 +1,8 @@
 "use client";
 
-import { ImagePlus, Monitor, Moon, PanelRight, Smartphone, Sun, TrendingUp, X } from "lucide-react";
+import { Gauge, ImagePlus, Monitor, Moon, PanelRight, Smartphone, Sun, TrendingUp, X } from "lucide-react";
 import { DEFAULT_NEIGHBOR_VIDEOS } from "@/lib/feed-tester";
+import type { StopScrollAnalysis } from "@/lib/stop-scroll";
 import type {
   AbCompareMode,
   ActiveVariant,
@@ -25,6 +26,8 @@ interface FeedPreviewStageProps {
   onLoadSample: () => void;
   competitorVideo?: NeighborVideo | null;
   onClearCompetitor?: () => void;
+  stopScroll?: StopScrollAnalysis | null;
+  onJumpToStopScroll?: () => void;
 }
 
 const SURFACES: { id: FeedSurface; label: string; Icon: typeof Smartphone }[] = [
@@ -81,6 +84,8 @@ export function FeedPreviewStage({
   onLoadSample,
   competitorVideo,
   onClearCompetitor,
+  stopScroll,
+  onJumpToStopScroll,
 }: FeedPreviewStageProps) {
   const hasB = draft.abEnabled && Boolean(draft.thumbnailB);
   const activeThumb =
@@ -118,7 +123,7 @@ export function FeedPreviewStage({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {hasB ? (
             <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
               {(["A", "B", "A vs B"] as const).map((label) => {
@@ -179,6 +184,24 @@ export function FeedPreviewStage({
               );
             })}
           </div>
+
+          {stopScroll ? (
+            <button
+              type="button"
+              onClick={onJumpToStopScroll}
+              aria-label={`Stop-Scroll Score ${stopScroll.score} out of 100 — click to view breakdown`}
+              className={`tactile-btn font-mono tabular-nums inline-flex h-[38px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                stopScroll.tier === "strong"
+                  ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/18"
+                  : stopScroll.tier === "solid"
+                    ? "border-amber-500/40 bg-amber-500/12 text-amber-600 dark:text-amber-400 hover:bg-amber-500/18"
+                    : "border-rose-500/40 bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/18"
+              }`}
+            >
+              <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Stop-Scroll: {stopScroll.score}/100</span>
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -345,7 +368,7 @@ export function FeedPreviewStage({
               ) : null}
 
               {renderNeighborCards(
-                neighbors.slice(0, 4),
+                neighbors.slice(0, abMode === "side-by-side" && hasB ? 4 : 5),
                 "desktop",
                 feedTheme,
                 draft.blurPx,

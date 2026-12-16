@@ -22,6 +22,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { InfoTooltip } from "@/components/InfoTooltip";
 import { evaluateTitleTruncation } from "@/lib/feed-tester";
 import type { StopScrollAnalysis } from "@/lib/stop-scroll";
 import type { ActiveVariant, ThumbnailDraft } from "@/lib/types";
@@ -128,18 +129,22 @@ export function TesterControls({
   const meterPercent = Math.min(100, Math.round((titleEval.length / 75) * 100));
 
   const meterTextColor =
-    titleEval.status === "safe"
-      ? "text-emerald-600 dark:text-emerald-400"
-      : titleEval.status === "warning"
-        ? "text-amber-600 dark:text-amber-400"
-        : "text-red-600 dark:text-red-400";
+    titleEval.status === "empty"
+      ? "text-[var(--ink-muted)]"
+      : titleEval.status === "safe"
+        ? "text-emerald-600 dark:text-emerald-400"
+        : titleEval.status === "warning"
+          ? "text-amber-600 dark:text-amber-400"
+          : "text-red-600 dark:text-red-400";
 
   const meterBarColor =
-    titleEval.status === "safe"
-      ? "bg-emerald-500"
-      : titleEval.status === "warning"
-        ? "bg-amber-500"
-        : "bg-red-500";
+    titleEval.status === "empty"
+      ? "bg-[var(--border)]"
+      : titleEval.status === "safe"
+        ? "bg-emerald-500"
+        : titleEval.status === "warning"
+          ? "bg-amber-500"
+          : "bg-red-500";
 
   const handleFileChange = (
     target: "A" | "B" | "avatar",
@@ -470,7 +475,11 @@ export function TesterControls({
           <div className="flex items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 font-medium">
               <Eye className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
-              Blur / Squint Test
+              <span>Blur / Squint Test</span>
+              <InfoTooltip
+                label="Blur / Squint Test"
+                content="Simulates fast mobile scrolling. If your subject disappears at 4px blur, viewers scroll past."
+              />
             </span>
             <span className="tabular-nums font-mono text-[var(--ink-muted)]">
               {Number.isInteger(clampedBlurPx)
@@ -561,6 +570,7 @@ export function TesterControls({
       {/* Client-Side Stop-Scroll Score */}
       {stopScroll ? (
         <div
+          id="stop-scroll-panel"
           aria-label="Stop-Scroll Score readout"
           className="space-y-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-3.5"
         >
@@ -570,6 +580,10 @@ export function TesterControls({
               <span>
                 Stop-Scroll Score{scoredVariant ? ` (${scoredVariant})` : ""}
               </span>
+              <InfoTooltip
+                label="Stop-Scroll Score"
+                content="Scores contrast, dark-feed pop, safe-zone clutter & title length locally in your browser."
+              />
             </span>
             <span
               className={`font-mono tabular-nums rounded-md border px-2 py-0.5 text-xs font-bold ${

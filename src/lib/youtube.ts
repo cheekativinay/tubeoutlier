@@ -344,6 +344,13 @@ export function classifyTitleHook(title: string): TitleHookArchetype {
   return "Curiosity Gap";
 }
 
+const CURIOSITY_BLUEPRINTS = [
+  "The [Bold Adjective] [Mechanism/Story] Behind [Iconic Subject]",
+  "How [Surprising Subject] Actually Works (And Why It Matters)",
+  "Why [Common Assumption] Is [More Extreme Adjective] Than You Think",
+  "Inside [Complex Topic]: The [Hidden Detail] Nobody Explained",
+] as const;
+
 export function buildTitleTemplate(
   title: string,
   archetype: TitleHookArchetype
@@ -358,7 +365,11 @@ export function buildTitleTemplate(
     .replace(/\b\d+\s+(?:months?|days?|weeks?|years?|hours?|minutes?|seconds?)\b/gi, "[Timeframe]")
     .replace(/\b\d[\d,.]*\b/g, "[N]");
 
-  if (parameterized !== cleaned && parameterized.length <= 84) {
+  if (
+    parameterized !== cleaned &&
+    /\[[^\]]+\]/.test(parameterized) &&
+    parameterized.length <= 84
+  ) {
     return parameterized;
   }
 
@@ -372,10 +383,31 @@ export function buildTitleTemplate(
     case "Number/List":
       return "[N] [Niche Rules/Mistakes] That Actually Changed [Outcome]";
     case "Curiosity Gap":
-    default:
-      return parameterized.length > 0
-        ? parameterized
-        : "Why [Surprising Claim] Changes [Desired Result]";
+    default: {
+      if (/^the\s+.+?\s+of\s+.+/i.test(cleaned)) {
+        return "The [Bold Adjective] [Mechanism/Story] Behind [Topic]";
+      }
+      if (/\bthan\s+(?:i|we|you)\s+thought\b/i.test(cleaned)) {
+        return "[Familiar Subject] Is [Way More Surprising] Than You Thought";
+      }
+      if (/^why\s+/i.test(cleaned)) {
+        return "Why [Surprising Claim] Changes [Desired Outcome]";
+      }
+      if (/^how\s+/i.test(cleaned)) {
+        return "How [Single Lever] [Achieved Specific Outcome]";
+      }
+      if (/^what\s+happens\b/i.test(cleaned)) {
+        return "What Happens When You [Extreme Constraint]";
+      }
+      if (/:\s*/.test(cleaned)) {
+        return "[Core Subject]: The [Hidden Breakdown] Nobody Mentions";
+      }
+      let hash = 0;
+      for (let i = 0; i < cleaned.length; i++) {
+        hash = (hash * 31 + cleaned.charCodeAt(i)) >>> 0;
+      }
+      return CURIOSITY_BLUEPRINTS[hash % CURIOSITY_BLUEPRINTS.length]!;
+    }
   }
 }
 

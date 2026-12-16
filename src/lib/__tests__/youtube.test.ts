@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildOutliersCsv,
+  buildTitleTemplate,
   classifyFormat,
   classifyTitleHook,
   computeMedian,
@@ -296,6 +297,17 @@ describe("classifyTitleHook & extractTitleFormulas", () => {
       formulas[1]!.outlierScore
     );
     expect(formulas[0]!.template).toContain("[");
+
+    const numberlessSamples = [
+      "The Insane Real Engineering of the Nazi Enigma Machine",
+      "Fiber Optics are so much cooler than I thought",
+      "Inside TSMC's Secret Chip Factory",
+    ];
+    for (const rawTitle of numberlessSamples) {
+      const templated = buildTitleTemplate(rawTitle, classifyTitleHook(rawTitle));
+      expect(templated).not.toBe(rawTitle);
+      expect(templated).toMatch(/\[[^\]]+\]/);
+    }
   });
 });
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { useAppContext } from "@/components/AppShell";
+import { QuickStartStrip } from "@/components/QuickStartStrip";
 import { exportFeedPreviewPng } from "@/lib/canvas-export";
 import {
   createDefaultDraft,
@@ -179,8 +180,22 @@ export function FeedTesterWorkspace() {
     }
   };
 
+  const handleJumpToStopScroll = () => {
+    const target = document.getElementById("stop-scroll-panel");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
+      <div className="px-3 pt-3 sm:px-6 sm:pt-4">
+        <QuickStartStrip
+          storageKey="tester"
+          text="How it works: 1) Upload your thumbnail & title → 2) Check your Stop-Scroll Score & 4px Squint Test → 3) Export PNG or test against a 10x Outlier."
+        />
+      </div>
+
       {error ? (
         <div
           role="alert"
@@ -230,6 +245,8 @@ export function FeedTesterWorkspace() {
           onLoadSample={handleResetSample}
           competitorVideo={competitorVideo}
           onClearCompetitor={handleClearCompetitor}
+          stopScroll={stopScroll}
+          onJumpToStopScroll={handleJumpToStopScroll}
         />
       </div>
     </div>

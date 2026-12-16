@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpDown, Download, Lock } from "lucide-react";
+import { InfoTooltip } from "@/components/InfoTooltip";
 import type {
   FormatFilter,
   MinOutlierFilter,
@@ -86,6 +87,13 @@ export function OutlierFilterBar({
           aria-label="Filter by minimum outlier score"
           className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-1"
         >
+          <span className="flex items-center pl-1.5 pr-0.5">
+            <InfoTooltip
+              label="Outlier Score"
+              content="Video views ÷ channel's median views. 5x+ means this topic massively outperformed the channel's average."
+              align="left"
+            />
+          </span>
           {MIN_OUTLIER_OPTIONS.map((option) => {
             const active = filters.minOutlier === option.id;
             return (
